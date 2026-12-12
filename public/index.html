@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Chess</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="chess.js"></script>
+<script src="pieces.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Main">
+  <a class="logo" href="/"><i class="pc m-wN"></i><span>School <br>Chess</span></a>
+  <button class="nav-btn" data-go="menu" data-icon="play"><span>Play</span></button>
+  <button class="nav-btn" data-go="bots" data-icon="bot"><span>Bots</span></button>
+  <button class="nav-btn" data-go="friend" data-icon="friend"><span>Friends</span></button>
+</nav>
+
+<main class="layout">
+  <section class="game" id="game">
+    <div class="bar" id="topBar"></div>
+    <div id="evalbar" class="off" title="Who is winning"><div id="evalW"></div><span id="evalTxt" class="w">0.0</span></div>
+    <div class="board-wrap">
+      <div id="board" aria-label="Chess board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g id="arrowG"></g></svg>
+      <div id="fx" aria-hidden="true"></div>
+      <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="bubble" id="bubble" hidden></div>
+      <div class="overlay" id="promo" hidden><div class="card promo-card"><p>Pick your new piece!</p><div id="promoCard"></div></div></div>
+      <div class="overlay" id="over" hidden>
+        <div class="card result">
+          <button class="close" id="closeOver" aria-label="Close">×</button>
+          <div class="result-top" id="overTop">
+            <div class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="result-mascot" id="overMascot"></div>
+            <h2 id="overTitle"></h2><p id="overText"></p>
+            <div class="new-medal" id="overMedal" hidden></div>
+          </div>
+          <div class="row"><button class="btn green" id="rematch">Rematch</button><button class="btn" id="newGame">New Game</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="bar" id="bottomBar"></div>
+  </section>
+
+  <aside class="panel">
+    <!-- Start screen -->
+    <section data-panel="menu">
+      <div class="panel-body">
+        <div class="parade" aria-hidden="true"><i class="pc m-wK"></i><i class="pc m-bQ"></i><i class="pc m-wR"></i><i class="pc m-bB"></i><i class="pc m-wN"></i><i class="pc m-bP"></i></div>
+        <h1>Let's Play Chess!</h1>
+        <label class="field" for="name">What should we call you?</label>
+        <div class="name-row"><input class="input" id="name" maxlength="16" autocomplete="off" spellcheck="false">
+          <button class="icon-btn" id="dice" data-icon="dice" aria-label="Pick a random name" title="Random name"></button></div>
+        <button class="big-btn c-green" id="goOnline"><span class="ic" data-icon="play"></span><span class="txt"><b>Play Online</b><small>Find a buddy to play with</small></span><i class="pc m-wP mascot"></i></button>
+        <button class="big-btn c-blue" id="goBots"><span class="ic" data-icon="bot"></span><span class="txt"><b>Play Bots</b><small>Practice with friendly robots</small></span><i class="pc m-bN mascot"></i></button>
+        <button class="big-btn c-orange" id="goFriend"><span class="ic" data-icon="friend"></span><span class="txt"><b>Play a Friend</b><small>Send a link to a friend</small></span><i class="pc m-wQ mascot"></i></button>
+        <div class="medal-box"><b>My medals</b><div class="medal-row" id="medalRow"></div><span class="medal-count" id="medalCount"></span></div>
+      </div>
+    </section>
+
+    <!-- Choose a bot -->
+    <section data-panel="bots" hidden>
+      <div class="panel-head c-blue"><button class="back" data-back data-icon="back" aria-label="Back"></button>Pick a Bot</div>
+      <div class="panel-body">
+        <div class="bot-hero" id="botHero"></div>
+        <div class="bot-grid" id="botGrid"></div>
+        <div class="field">I want to play as</div>
+        <div class="seg" id="colorPick">
+          <button data-color="w"><i class="pc pc-wK"></i><span>White</span></button>
+          <button data-color="r"><span class="rand">?</span><span>Surprise</span></button>
+          <button data-color="b"><i class="pc pc-bK"></i><span>Black</span></button>
+        </div>
+      </div>
+      <div class="panel-foot"><button class="btn green big" id="playBot">Play!</button></div>
+    </section>
+
+    <!-- Invite a friend -->
+    <section data-panel="friend" hidden>
+      <div class="panel-head c-orange"><button class="back" data-back data-icon="back" aria-label="Back"></button>Play a Friend</div>
+      <div class="panel-body">
+        <div class="box">
+          <h3>Invite a friend</h3>
+          <p class="muted">Make a link and send it to your friend. They can play from any computer!</p>
+          <button class="btn green" id="createLink" data-icon="link">Make invite link</button>
+          <div id="invite" hidden>
+            <p class="muted center-text">Your secret code</p>
+            <div class="code" id="inviteCode"></div>
+            <div class="copy-row"><input class="input" id="inviteLink" readonly aria-label="Invite link"><button class="icon-btn" id="copyLink" data-icon="copy" aria-label="Copy link" title="Copy link"></button></div>
+            <div class="waiting"><i class="pc m-wP hop small"></i>Waiting for your friend<span class="dots"></span></div>
+          </div>
+        </div>
+        <div class="or"><span>or</span></div>
+        <form class="box" id="joinForm">
+          <h3>Got a code?</h3>
+          <div class="copy-row"><input class="input code-input" id="codeInput" maxlength="5" placeholder="ABCDE" autocomplete="off" spellcheck="false" aria-label="Game code">
+            <button class="btn green" type="submit">Join</button></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Quick match search -->
+    <section data-panel="search" hidden>
+      <div class="panel-head c-green">Play Online</div>
+      <div class="panel-body center">
+        <div class="hopper"><i class="pc m-wP hop"></i><i class="shadow"></i></div>
+        <h2>Looking for a buddy<span class="dots"></span></h2>
+        <p class="muted">Anyone else who presses <b>Play Online</b> gets matched with you.</p>
+        <button class="btn" id="cancelSearch">Cancel</button>
+      </div>
+    </section>
+
+    <!-- During a game -->
+    <section data-panel="game" hidden>
+      <div class="panel-head"><span id="gameTitle"></span><span class="status" id="status" role="status" aria-live="polite"></span></div>
+      <div class="banner" id="banner" hidden></div>
+      <div class="moves" id="moves"><table><tbody id="moveRows"></tbody></table>
+        <div class="empty" id="movesEmpty"><i class="pc m-wP hop"></i><p>Make your first move!</p></div></div>
+      <div class="controls" id="controls"></div>
+      <div class="toggles">
+        <button class="switch-row" id="evalSwitch" role="switch" aria-checked="true"><span class="switch"></span>Who's winning bar</button>
+        <button class="switch-row" id="soundSwitch" role="switch" aria-checked="true"><span class="switch"></span>Sound</button>
+      </div>
+      <div class="theme-row"><span>Board</span><div class="themes"></div></div>
+    </section>
+    <p class="credit">Bots use <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Stockfish</a>
+      (<a href="stockfish/Copying.txt" target="_blank">GPLv3</a>) · Font: Nunito (<a href="fonts/OFL.txt" target="_blank">OFL</a>) · Sounds: Enigmahack / Lichess (<a href="sounds/LICENSE.txt" target="_blank">AGPLv3</a>) · Right-click to draw arrows</p>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
