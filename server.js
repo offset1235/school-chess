@@ -131,8 +131,9 @@ function serveFile(res, pathname) {
 }
 
 http.createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
   try {
+    const url = new URL(req.url.replace(/^\/+/, '/'), 'http://localhost'); // "//x" would parse as a host and throw
+
     if (url.pathname.startsWith('/api/')) await api(req, res, url);
     else serveFile(res, url.pathname);
   } catch (e) {
